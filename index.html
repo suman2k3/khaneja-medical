@@ -321,6 +321,12 @@
                 </div>
             </div>
         </section>
+        <dialog class="gallery-lightbox" aria-label="Full-size gallery photo">
+            <button class="gallery-lightbox-close" type="button" aria-label="Close full-size photo">&times;</button>
+            <button class="gallery-lightbox-nav gallery-lightbox-previous" type="button" aria-label="Previous photo"><i class="fa fa-chevron-left" aria-hidden="true"></i></button>
+            <img src="" alt="">
+            <button class="gallery-lightbox-nav gallery-lightbox-next" type="button" aria-label="Next photo"><i class="fa fa-chevron-right" aria-hidden="true"></i></button>
+        </dialog>
 
 
          <!-- Gallery section -->
@@ -508,5 +514,68 @@
         <span class="department-call-mark" aria-hidden="true"><i class="fa fa-phone"></i><small>24/7</small></span>
         <strong>98101726232</strong>
     </a>
+    <script>
+        (function () {
+            const galleryLightbox = document.querySelector('.gallery-lightbox');
+            const galleryLightboxImage = galleryLightbox.querySelector('img');
+            const galleryImages = Array.from(document.querySelectorAll('#gall .gal-box img'));
+            let currentGalleryImageIndex = 0;
+
+            function showGalleryImage(index) {
+                currentGalleryImageIndex = (index + galleryImages.length) % galleryImages.length;
+                const image = galleryImages[currentGalleryImageIndex];
+                galleryLightboxImage.src = image.currentSrc || image.src;
+                galleryLightboxImage.alt = image.alt || 'Gallery photo ' + (currentGalleryImageIndex + 1);
+            }
+
+            document.querySelectorAll('#gall .gal-box').forEach(function (card, index) {
+                const image = card.querySelector('img');
+                const expandButton = document.createElement('button');
+                const expandIcon = document.createElement('i');
+
+                expandButton.className = 'gallery-expand-button';
+                expandButton.type = 'button';
+                expandButton.setAttribute('aria-label', image.alt
+                    ? 'View full-size image: ' + image.alt
+                    : 'View full-size gallery image ' + (index + 1));
+                expandIcon.className = 'fa fa-expand';
+                expandIcon.setAttribute('aria-hidden', 'true');
+                expandButton.appendChild(expandIcon);
+                card.appendChild(expandButton);
+
+                expandButton.addEventListener('click', function () {
+                    showGalleryImage(index);
+                    galleryLightbox.showModal();
+                    galleryLightbox.querySelector('.gallery-lightbox-close').focus();
+                });
+            });
+
+            galleryLightbox.querySelector('.gallery-lightbox-previous').addEventListener('click', function () {
+                showGalleryImage(currentGalleryImageIndex - 1);
+            });
+
+            galleryLightbox.querySelector('.gallery-lightbox-next').addEventListener('click', function () {
+                showGalleryImage(currentGalleryImageIndex + 1);
+            });
+
+            galleryLightbox.querySelector('.gallery-lightbox-close').addEventListener('click', function () {
+                galleryLightbox.close();
+            });
+
+            galleryLightbox.addEventListener('keydown', function (event) {
+                if (event.key === 'ArrowLeft') {
+                    showGalleryImage(currentGalleryImageIndex - 1);
+                } else if (event.key === 'ArrowRight') {
+                    showGalleryImage(currentGalleryImageIndex + 1);
+                }
+            });
+
+            galleryLightbox.addEventListener('click', function (event) {
+                if (event.target === galleryLightbox) {
+                    galleryLightbox.close();
+                }
+            });
+        }());
+    </script>
 </body>
 </html>
